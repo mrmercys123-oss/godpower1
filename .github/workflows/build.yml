@@ -1,0 +1,35 @@
+name: Build GodPower Mod
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.12'
+
+      - name: Unzip
+        run: unzip -o "$(ls godpower-mod*.zip | head -n 1)"
+
+      - name: Check sources
+        run: test -f godpower-mod/src/main/java/com/godpower/GodPower.java
+
+      - name: Build
+        working-directory: godpower-mod
+        run: gradle build --stacktrace
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: godpower-mod
+          path: godpower-mod/build/libs/*.jar
